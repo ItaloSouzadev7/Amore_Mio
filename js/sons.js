@@ -30,7 +30,7 @@ class AudioEngine {
     this.ambientDelay = null;
     this.ambientDelayFeedback = null;
 
-    // Speaker song state ("Mega Hair" chorus @ 133 BPM, 4/4)
+    // Speaker song state ("Mega Hair" chorus @ 133 BPM, 4/4 or optional audio/mega-hair.mp3)
     this.bpm = 133;
     this.beatDur = 60 / this.bpm;
     this.songPlaying = false;
@@ -41,6 +41,10 @@ class AudioEngine {
     this.songTotalSteps = 128; // 8 bars * 16 sixteenth-notes
     this.songNodes = [];
     this.onSongEndCallback = null;
+    this.songAudioEl = null;
+    this.songSourceNode = null;
+    this.songAnalyser = null;
+    this.songAnalyserData = null;
   }
 
   // Safely ensure AudioContext exists and is resumed on first user gesture
@@ -180,6 +184,9 @@ class AudioEngine {
 
   setMuted(bool) {
     this.muted = Boolean(bool);
+    if (this.songAudioEl) {
+      this.songAudioEl.muted = this.muted;
+    }
     if (!this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
@@ -190,6 +197,9 @@ class AudioEngine {
   dimForEnding(bool) {
     this.dimmed = Boolean(bool);
     this._rampAmbientGain(1.0);
+    if (this.songAudioEl && !this.songSourceNode) {
+      this.songAudioEl.volume = this.dimmed ? 0.35 : 0.85;
+    }
     if (this.ctx && this.songGain && this.songPlaying) {
       const now = this.ctx.currentTime;
       this.songGain.gain.cancelScheduledValues(now);
@@ -349,8 +359,7 @@ class AudioEngine {
     overtone.stop(startTime + 2.5);
   }
 
-  // Synthesized instrumental chorus of "Mega Hair" (Netto Brito part. Luan Pereira)
-  // 133 BPM, 4/4, chord progression: D -> A -> Em -> Gm6
+  // Tries audio/mega-hair.mp3 first (with optional AnalyserNode), falls back seamlessly to synthesized 133 BPM chorus
   playSpeakerSong(onEnded) {
     if (!this._ready()) return;
     if (this.songPlaying) {
@@ -359,14 +368,105 @@ class AudioEngine {
 
     this.onSongEndCallback = typeof onEnded === 'function' ? onEnded : null;
     this.songPlaying = true;
+    this.songStartTime = this.ctx.currentTime;
+
+    // Duck ambient smoothly
+    this._rampAmbientGain(0.4);
+
+    let fallbackTriggered = false;
+    const triggerFallback = () => {
+      if (fallbackTriggered || !this.songPlaying) return;
+      fallbackTriggered = true;
+      this._cleanupSongAudioEl();
+      this._startSynthSpeakerSong();
+    };
+
+    try {
+      const audioEl = new Audio('audio/mega-hair.mp3');
+      audioEl.preload = 'auto';
+      audioEl.muted = this.muted;
+      audioEl.volume = this.dimmed ? 0.35 : 0.85;
+      this.songAudioEl = audioEl;
+
+      audioEl.onended = () => {
+        if (this.songPlaying && this.songAudioEl === audioEl) {
+          this.stopSpeakerSong(true);
+        }
+      };
+
+      audioEl.onerror = () => {
+        if (this.songPlaying && this.songAudioEl === audioEl) {
+          triggerFallback();
+        }
+      };
+
+      // Connect to AnalyserNode when same-origin/CORS permits; otherwise play directly with 133 BPM pulse
+      try {
+        const src = this.ctx.createMediaElementSource(audioEl);
+        const analyser = this.ctx.createAnalyser();
+        analyser.fftSize = 128;
+        analyser.smoothingTimeConstant = 0.72;
+        src.connect(analyser);
+        analyser.connect(this.songGain);
+        this.songSourceNode = src;
+        this.songAnalyser = analyser;
+        this.songAnalyserData = new Uint8Array(analyser.frequencyBinCount);
+        audioEl.volume = 1.0;
+
+        const now = this.ctx.currentTime;
+        this.songGain.gain.cancelScheduledValues(now);
+        this.songGain.gain.setValueAtTime(this.songGain.gain.value, now);
+        this.songGain.gain.linearRampToValueAtTime(this.dimmed ? 0.32 : 0.78, now + 0.25);
+      } catch (_) {
+        this.songSourceNode = null;
+        this.songAnalyser = null;
+        this.songAnalyserData = null;
+      }
+
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (this.songPlaying && this.songAudioEl === audioEl) {
+            triggerFallback();
+          }
+        });
+      }
+    } catch (_) {
+      triggerFallback();
+    }
+  }
+
+  _cleanupSongAudioEl() {
+    if (this.songAudioEl) {
+      this.songAudioEl.onended = null;
+      this.songAudioEl.onerror = null;
+      try {
+        this.songAudioEl.pause();
+        this.songAudioEl.currentTime = 0;
+      } catch (_) {}
+      this.songAudioEl = null;
+    }
+    if (this.songSourceNode) {
+      try { this.songSourceNode.disconnect(); } catch (_) {}
+      this.songSourceNode = null;
+    }
+    if (this.songAnalyser) {
+      try { this.songAnalyser.disconnect(); } catch (_) {}
+      this.songAnalyser = null;
+    }
+    this.songAnalyserData = null;
+  }
+
+  // Synthesized instrumental chorus of "Mega Hair" (Netto Brito part. Luan Pereira)
+  // 133 BPM, 4/4, chord progression: D -> A -> Em -> Gm6
+  _startSynthSpeakerSong() {
+    if (!this.songPlaying || !this._ready()) return;
     this.songStep = 0;
     this.songNodes = [];
 
     const now = this.ctx.currentTime;
     this.songStartTime = now + 0.06;
 
-    // Duck ambient smoothly
-    this._rampAmbientGain(0.4);
     this.songGain.gain.cancelScheduledValues(now);
     this.songGain.gain.setValueAtTime(this.songGain.gain.value, now);
     this.songGain.gain.linearRampToValueAtTime(this.dimmed ? 0.32 : 0.78, now + 0.25);
@@ -468,6 +568,8 @@ class AudioEngine {
     if (!this.songPlaying) return;
     this.songPlaying = false;
 
+    this._cleanupSongAudioEl();
+
     if (this.songTimer) {
       clearInterval(this.songTimer);
       this.songTimer = null;
@@ -508,6 +610,16 @@ class AudioEngine {
 
   getBeatPulse() {
     if (!this.songPlaying || !this.ctx || this.muted) return 0;
+    if (this.songAudioEl && this.songAnalyser && this.songAnalyserData) {
+      this.songAnalyser.getByteFrequencyData(this.songAnalyserData);
+      let sum = 0;
+      const bins = Math.min(8, this.songAnalyserData.length);
+      for (let i = 0; i < bins; i++) {
+        sum += this.songAnalyserData[i];
+      }
+      const avg = bins > 0 ? sum / bins : 0;
+      return Math.min(1, Math.pow(avg / 180, 1.3));
+    }
     const elapsed = this.ctx.currentTime - this.songStartTime;
     if (elapsed < 0) return 0;
     const beatPhase = (elapsed / this.beatDur) % 1;

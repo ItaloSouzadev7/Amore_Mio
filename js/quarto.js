@@ -30,7 +30,7 @@ const WHATSAPP_NUMBER = '';
 
   const OBJECT_TEXTS = {
     caixa_som: 'Quando a sua chegar, a primeira música é por minha conta tá',
-    pc_gamer: 'Vc achou bonito mo, eu lembrei',
+    pc_gamer: 'Teu cantinho pronto pra gente madrugar jogando e rindo junto, mo',
     manetes: 'A branca já é sua mo, pra vc jogar comigo',
     cama: 'Só falta vc nela mesmo amor',
     esmaltes: 'Quero ver vc testando todos mo',
@@ -889,10 +889,30 @@ const WHATSAPP_NUMBER = '';
 
   const pcGlass = new THREE.Mesh(
     new THREE.PlaneGeometry(0.36, 0.4),
-    new THREE.MeshPhysicalMaterial({ color: 0x7799ff, transparent: true, opacity: 0.22, roughness: 0.1 })
+    new THREE.MeshPhysicalMaterial({ color: 0x7799ff, transparent: true, opacity: 0.32, roughness: 0.1 })
   );
   pcGlass.position.set(0, 0, 0.112);
   pcGroup.add(pcGlass);
+
+  const pcInnerStripMat = new THREE.MeshStandardMaterial({
+    color: 0xff3b7a,
+    emissive: 0xff3b7a,
+    emissiveIntensity: 1.4,
+    roughness: 0.2
+  });
+  const pcInnerStripTop = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.018, 0.02), pcInnerStripMat);
+  pcInnerStripTop.position.set(0, 0.2, 0.06);
+  pcGroup.add(pcInnerStripTop);
+
+  const pcInnerStripBottom = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.018, 0.02), pcInnerStripMat);
+  pcInnerStripBottom.position.set(0, -0.2, 0.06);
+  pcGroup.add(pcInnerStripBottom);
+
+  const pcInnerStrips = [pcInnerStripTop, pcInnerStripBottom];
+
+  const pcRgbLight = new THREE.PointLight(0xff3b7a, 0.35, 4.2, 1.8);
+  pcRgbLight.position.set(0, 0.02, 0.24);
+  pcGroup.add(pcRgbLight);
 
   const pcFans = [];
   const fanRingMat = new THREE.MeshStandardMaterial({
@@ -1338,6 +1358,12 @@ const WHATSAPP_NUMBER = '';
     moonMat,
     moonLight,
     moonHaloMat,
+    pcRgbLight,
+    fanRingMat,
+    monScreen,
+    kbMat,
+    mouse,
+    pcInnerStrips,
     audio
   });
 
@@ -1421,6 +1447,7 @@ const WHATSAPP_NUMBER = '';
         break;
       case 'pc_gamer':
         showCaption(OBJECT_TEXTS.pc_gamer);
+        anim.triggerPcLedBoost();
         if (audio) audio.playPC();
         break;
       case 'manetes':

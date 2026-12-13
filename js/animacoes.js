@@ -17,8 +17,16 @@
       moonMat,
       moonLight,
       moonHaloMat,
+      pcRgbLight,
+      fanRingMat,
+      monScreen,
+      kbMat,
+      mouse,
+      pcInnerStrips,
       audio
     } = deps;
+
+    let pcLedBoost = false;
 
     function playDoorOpening(onEntered) {
       const tl = gsap.timeline();
@@ -115,6 +123,31 @@
       });
     }
 
+    function triggerPcLedBoost() {
+      pcLedBoost = true;
+      if (pcRgbLight) {
+        gsap.to(pcRgbLight, { intensity: 3.4, duration: 0.55, ease: 'power2.out' });
+      }
+      if (fanRingMat) {
+        gsap.to(fanRingMat, { emissiveIntensity: 3.8, duration: 0.55, ease: 'power2.out' });
+      }
+      if (monScreen && monScreen.material) {
+        gsap.to(monScreen.material, { emissiveIntensity: 1.35, duration: 0.55, ease: 'power2.out' });
+      }
+      if (kbMat) {
+        gsap.to(kbMat, { emissiveIntensity: 2.2, duration: 0.55, ease: 'power2.out' });
+      }
+      if (mouse && mouse.material) {
+        gsap.to(mouse.material, { emissiveIntensity: 1.8, duration: 0.55, ease: 'power2.out' });
+      }
+      if (pcInnerStrips && pcInnerStrips.length > 0) {
+        pcInnerStrips.forEach((strip) => {
+          if (strip && strip.material) {
+            gsap.to(strip.material, { emissiveIntensity: 3.2, duration: 0.55, ease: 'power2.out' });
+          }
+        });
+      }
+    }
     function setLampState(isOn) {
       if (!isOn) {
         gsap.to(abajurLight, { intensity: 0, duration: 0.45 });
@@ -161,10 +194,28 @@
       // Blanket gentle breathing
       state.blanketMesh.scale.y = 1 + Math.sin(t * 1.2) * 0.04 * motionScale;
 
-      // PC spinning fans
+      // PC spinning fans & ledzao HSL cycling
+      const fanSpeed = pcLedBoost ? 0.36 : 0.14;
       state.pcFans.forEach((f, idx) => {
-        f.rotation.x += (idx === 0 ? 0.14 : -0.14) * motionScale;
+        f.rotation.x += (idx === 0 ? fanSpeed : -fanSpeed) * motionScale;
       });
+
+      if (pcLedBoost && pcRgbLight && fanRingMat) {
+        // Smooth HSL sweep between vibrant red (0.98), magenta (0.86), purple (0.76), electric blue (0.62)
+        const wave = 0.5 + 0.5 * Math.sin(t * 1.4);
+        const hue = 0.62 + wave * 0.36;
+        pcRgbLight.color.setHSL(hue, 0.95, 0.56);
+        fanRingMat.color.setHSL(hue, 0.95, 0.56);
+        fanRingMat.emissive.setHSL(hue, 0.95, 0.56);
+        if (pcInnerStrips && pcInnerStrips.length > 0) {
+          pcInnerStrips.forEach((strip) => {
+            if (strip && strip.material) {
+              strip.material.color.setHSL(hue, 0.95, 0.58);
+              strip.material.emissive.setHSL(hue, 0.95, 0.58);
+            }
+          });
+        }
+      }
 
       // Magnetic nail polish cat-eye light sweep
       state.nailBottles.forEach((mat, i) => {
@@ -217,6 +268,7 @@
       focusCameraOn,
       resetCameraToOverview,
       setLampState,
+      triggerPcLedBoost,
       updateContinuous
     };
   }
