@@ -143,10 +143,17 @@ function createStudio(scene, renderer, resources) {
       );
     }
     const draw = obj.onBeforeRender;
+    const previousView = new T.Matrix4();
+    const previousMirror = new T.Matrix4();
     obj.onBeforeRender = function (r, s, c) {
       if (c !== studio.camera || !studio.inside) return;
-      if (studio.low && obj.last && studio.frame - obj.last < 4) return;
-      obj.last = studio.frame;
+      // Com a câmera parada só é preciso refletir as animações do ambiente.
+      const moving = !previousView.equals(c.matrixWorld) || !previousMirror.equals(obj.matrixWorld);
+      const interval = studio.low ? (moving ? 48 : 110) : moving ? 0 : 44;
+      if (studio.time - obj.last < interval) return;
+      previousView.copy(c.matrixWorld);
+      previousMirror.copy(obj.matrixWorld);
+      obj.last = studio.time;
       const visible = mirrors.filter((m) => m.visible);
       visible.forEach((m) => (m.visible = false));
       draw.call(obj, r, s, c);

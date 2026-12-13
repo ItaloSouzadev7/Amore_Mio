@@ -48,6 +48,7 @@
     await Promise.all([...files.map((k) => load(k, true)), ...textures.map((k) => load(k, false))]);
     const s = createStudio(scene, renderer, { models, maps });
     s.camera = camera;
+    s.low = (navigator.deviceMemory || 8) <= 3;
     buildSuite(s);
     furnish(s);
     entertainment(s);
@@ -58,7 +59,8 @@
     s.key.castShadow = true;
     Object.assign(s.key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.1, far: 18 });
     s.key.shadow.camera.updateProjectionMatrix();
-    s.key.shadow.mapSize.set(1536, 1536);
+    const shadowResolution = s.low ? 768 : innerWidth < 760 ? 1024 : 1536;
+    s.key.shadow.mapSize.set(shadowResolution, shadowResolution);
     s.key.shadow.normalBias = 0.018;
     s.key.shadow.bias = -0.00028;
     scene.updateMatrixWorld();
@@ -307,7 +309,7 @@
       renderer.setSize(innerWidth, innerHeight);
       const resolution = s.low ? 192 : innerWidth < 760 ? 384 : 768;
       s.mirrors.forEach((m) => {
-        m.last = 0;
+        m.last = -Infinity;
         m.getRenderTarget().setSize(resolution, resolution);
       });
     }
@@ -327,10 +329,11 @@
         icon.position.set(...center);
         dir.subVectors(camera.position, icon.position);
         const distance = dir.length();
-        const k = Math.max(...size.map((v, i) => Math.abs(dir.getComponent(i)) / v));
+        const k = Math.max(Math.abs(dir.x) / size[0], Math.abs(dir.y) / size[1], Math.abs(dir.z) / size[2]);
         icon.position.addScaledVector(dir, 0.53 / Math.max(k, 1));
         icon.scale.setScalar(Math.max(0.074, distance * 0.052));
       }
+      s.time = now;
       renderer.render(scene, camera);
       if (s.inside && !s.low && last && now - last < 250) {
         slow = Math.max(0, slow + (now - last > 39 ? 1 : -0.5));
