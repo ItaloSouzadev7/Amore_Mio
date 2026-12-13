@@ -2,6 +2,16 @@
 
 Todas as mudanças notáveis deste projeto estão documentadas neste arquivo.
 
+## [2.0.0] - 2026-12-13
+
+- Suíte de 10 × 8 m com cama king, iniciais do casal, penteadeira de vidro, closet, TV, Alexa e área gamer.
+- Paleta de azul acinzentado, marfim, madeira e champagne. A Alexa alterna a iluminação romântica.
+- Entrada cinematográfica, visão de 360 graus, aproximação por toque, retorno à vista anterior e 14 descobertas.
+- Carta sobre o quarto do casal disponível pela luminária e surpresa ao completar as descobertas.
+- Gravação de Mega Hair com 32,45 segundos, análise de graves e controle de reprodução por toque.
+- Modelos GLB integrados à cena, reflexos planares adaptativos e sombras de contato.
+- Bibliotecas locais, prévias da experiência e configuração do WhatsApp em js/cantinhos.js.
+
 ## [1.1.0] - 2026-12-13
 
 - Adicionado efeito "ledzao" RGB no PC Gamer ao interagir, com aumento de brilho no gabinete, monitor, teclado e mouse, aceleração das ventoinhas e ciclo suave de cores HSL (vermelho, magenta, roxo e azul elétrico).

@@ -1,80 +1,53 @@
-# Quarto da Selene
+# Quarto da Selene 🌙
 
-Experiência interativa 3D em primeira pessoa construída com **Three.js** e **GSAP**, pensada com carinho para dispositivos móveis (toque vertical prioritário) e desktop.
+[Entrar no nosso quarto](https://italosouzadev7.github.io/Amore_Mio/)
 
-Ao abrir a página, você começa do lado de fora da porta fechada, com a plaquinha balançando e uma luz quente passando por baixo. Ao tocar na maçaneta, a porta se abre, a câmera entra no quarto, olha para a Lua pela janela e libera a exploração de 9 cantinhos especiais.
+Um presente do Italo para a Alicia. A suíte em primeira pessoa reúne os detalhes que ela imaginou para a casa dos dois, das iniciais nas almofadas ao espaço de cada um no closet.
 
-## Estrutura de Pastas e Arquivos
+![Suíte em tons de azul, marfim e madeira, com cama king e janela panorâmica](imagens/suite.jpg)
 
-```text
-Amore_Mio/
-├── index.html               # Página principal semântica e tags Open Graph
-├── README.md                # Documentação do projeto
-├── CHANGELOG.md             # Histórico de versões
-├── css/
-│   └── estilo.css           # Estilos responsivos (mobile-first), HUD e modais
-├── js/
-│   ├── quarto.js            # Cena 3D, iluminação, controles e 9 objetos interativos
-│   ├── animacoes.js         # Coreografias GSAP, abertura da porta e efeitos contínuos
-│   └── sons.js              # Motor de áudio (Web Audio API + suporte opcional a MP3)
-├── modelos/
-│   ├── quarto.glb           # Estrutura do quarto
-│   ├── cama.glb             # Cama de casal
-│   ├── pc-gamer.glb         # Setup gamer
-│   ├── manetes.glb          # Controles preto e branco
-│   └── moto.glb             # Miniatura da moto
-├── texturas/
-│   ├── madeira.webp         # Textura do piso e móveis
-│   ├── parede.webp          # Textura das paredes
-│   ├── cobertor.webp        # Textura do cobertor
-│   └── tapete.webp          # Textura do tapete central
-├── audio/
-│   ├── musica.mp3           # Trilha ambiente suave
-│   ├── porta.mp3            # Efeito sonoro da porta
-│   └── boa-noite-italo.mp3  # Efeito de encerramento
-└── imagens/
-    ├── lua.webp             # Arte da Lua
-    └── capa-do-link.webp    # Imagem de pré-visualização (og:image)
-```
+## Como explorar
 
-## Como Rodar Localmente
+Toque na maçaneta para entrar e liberar o áudio. Arraste para olhar em volta. As estrelas indicam objetos ainda não descobertos. Toque para se aproximar e use **voltar** para recuperar a vista anterior. No computador, use o mouse.
 
-1. **Via arquivo local (`file://`)**: basta abrir o `index.html` diretamente no navegador. O projeto possui fallback procedural automático para texturas, modelos e áudio caso o navegador bloqueie requisições locais por política de CORS.
-2. **Via servidor local (recomendado)**: execute um servidor estático simples na pasta raiz do projeto:
+| Cama king | Penteadeira | Área gamer | Closet | Luar |
+| --- | --- | --- | --- | --- |
+| ![Almofadas A e I](imagens/cama.jpg) | ![Penteadeira de vidro](imagens/vidro.jpg) | ![PC e caixa de som](imagens/setup.jpg) | ![Espaços do casal](imagens/closet.jpg) | ![Quarto à noite](imagens/final.jpg) |
 
-```bash
-npx serve .
-```
+Há 14 descobertas por visita.
 
-ou com Python:
+- **Cama, janela e luminária**. A luminária abre a carta a qualquer momento. Continue explorando e toque nela de novo para reacender o quarto.
+- **PC, manetes e caixa de som**. O PC ativa o RGB. Toque na caixa para tocar o refrão e novamente para parar.
+- **Penteadeira e esmaltes**. A gaveta e a iluminação do espelho respondem ao toque.
+- **Guarda-roupa, closet e roupinhas**. Abra as portas espelhadas, toque no vão para entrar e explore a prateleira. Use **voltar** para sair.
+- **TV, Alexa e moto**. A TV exibe uma cena noturna. A Alexa alterna o modo romântico localmente, sem microfone ou conta externa.
 
-```bash
-python -m http.server 8000
-```
+Completar os 14 cantinhos libera uma mensagem extra. Recarregar a página reinicia a experiência.
 
-Depois acesse `http://localhost:8000` no navegador (ou pelo IP local no celular).
+## Executar
 
-## Como Publicar no GitHub Pages
+Na pasta do projeto, execute `python -m http.server 8000 --bind 127.0.0.1` e abra [localhost:8000](http://localhost:8000). Use um navegador recente com WebGL e aceleração gráfica. O acesso por HTTP ou HTTPS permite carregar os modelos e analisar as batidas. Abrir diretamente pelo sistema de arquivos pode limitar essas funções.
 
-1. Envie todos os arquivos para um repositório no GitHub.
-2. No repositório, acesse **Settings > Pages**.
-3. Em **Build and deployment**, selecione a branch principal (ex: `main`) e a pasta `/ (root)`.
-4. Salve e aguarde alguns instantes para receber o link público.
+Site estático em HTML, CSS e JavaScript. Three.js r147, seus complementos e GSAP 3.12.5 ficam em `js/vendor/`, com avisos de licença. Não há etapa de build, servidor de aplicação nem banco de dados.
 
-## Configurar o Botão do WhatsApp
+## Personalizar
 
-No topo do arquivo `js/quarto.js`, localize a constante:
+| Local | Conteúdo |
+| --- | --- |
+| `index.html`, `css/estilo.css` | Tela de entrada, controles e carta |
+| `js/cantinhos.js` | Textos, carta, WhatsApp, regiões de toque, posições da câmera e ações |
+| `js/quarto.js` | Carregamento, navegação, contador e qualidade adaptativa |
+| `js/suite.js`, `js/materiais.js` | Arquitetura, acabamentos, luzes e reflexos |
+| `js/moveis.js`, `js/gamer.js` | Móveis, closet e equipamentos |
+| `js/animacoes.js`, `js/sons.js` | Transições, efeitos visuais e áudio |
+| `modelos/`, `texturas/`, `imagens/`, `audio/` | GLBs, materiais, Lua, prévias e gravações |
 
-```js
-const WHATSAPP_NUMBER = '';
-```
+**WhatsApp.** Em `js/cantinhos.js`, deixe `WHATSAPP_NUMBER` vazio para copiar a mensagem ou informe o número com DDI e DDD, só com dígitos. Nesse caso o botão abre uma conversa com o texto preenchido. O envio depende de quem está usando a página. Um número configurado ficará público no código.
 
-- Se deixar vazio (`''`), o botão **"Contar pro Italo que entrei"** copia a mensagem automaticamente para a área de transferência e exibe a confirmação na tela.
-- Se preencher com DDI + DDD + número (ex: `'5511999999999'`), o botão abre diretamente a conversa no WhatsApp (`wa.me`) com a mensagem pronta.
+**Música.** A caixa reproduz `audio/mega-hair.mp3`, trecho de *Mega Hair*, de Netto Brito e Luan Pereira, entre 00:25,05 e 00:57,50. O recorte contém duas repetições do refrão e dura 32,45 s. A trilha ambiente diminui durante a reprodução e volta ao parar. Se a faixa falhar, toque novamente para tentar. Para trocar, substitua o arquivo mantendo o nome. A gravação pertence aos respectivos titulares.
 
-## Música Opcional na Caixa de Som (`audio/mega-hair.mp3`)
+## Publicação e testes
 
-Ao tocar na caixa de som dentro do quarto, o sistema tenta reproduzir o arquivo `audio/mega-hair.mp3` sincronizando a animação dos alto-falantes com a batida da música.
+No GitHub Pages, publique a raiz da branch `main`. Todos os caminhos de recursos são relativos. Após o deploy, abra o link em uma aba nova e confira a entrada, o áudio, o closet e a carta.
 
-- Para usar a faixa real, basta colocar um arquivo MP3 com o nome exato `mega-hair.mp3` dentro da pasta `audio/`.
-- Caso o arquivo não esteja presente na pasta `audio/`, ocorre um fallback automático e transparente para o refrão instrumental sintetizado via Web Audio API a 133 BPM.
+Na versão 2.0.0, o teste em Chromium com Playwright cobriu 360 × 800, 390 × 844, 430 × 932, 768 × 1024 e 1920 × 1080. As telas menores foram simuladas no computador. A cena reduz resolução e frequência de reflexos quando o tempo por quadro aumenta e respeita a preferência do sistema por menos movimento.
