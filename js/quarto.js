@@ -1,4 +1,5 @@
 (async function () {
+  if (loading.failed) return;
   const $ = (id) => document.getElementById(id);
   const canvas = $('scene-canvas'),
     modal = $('final-modal'),
@@ -7,8 +8,10 @@
     hud = $('hud');
   function fail(err) {
     console.error(err);
-    $('webgl-fallback').classList.add('visible');
-    $('loading-screen').classList.add('hidden');
+    if (err.message?.includes('WebGL')) {
+      loading.finish();
+      $('webgl-fallback').classList.add('visible');
+    } else loading.fail();
   }
   try {
     const renderer = new THREE.WebGLRenderer({
@@ -26,13 +29,30 @@
       maps = {};
     const files = ['quarto', 'cama', 'pc-gamer', 'manetes', 'moto'],
       textures = ['lua', 'madeira', 'parede', 'tapete', 'cobertor'];
+    // Uma textura ou modelo lento não deve impedir a versão procedural de abrir.
+    async function withDeadline(task) {
+      let timer;
+      try {
+        return await Promise.race([
+          task,
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error('Tempo de carga excedido')), 5000);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
     let loaded = 0;
     async function load(key, model) {
       try {
-        if (model) models[key] = (await new THREE.GLTFLoader().loadAsync('modelos/' + key + '.glb')).scene;
+        if (model)
+          models[key] = (
+            await withDeadline(new THREE.GLTFLoader().loadAsync('modelos/' + key + '.glb'))
+          ).scene;
         else {
-          const m = await new THREE.TextureLoader().loadAsync(
-            (key === 'lua' ? 'imagens/' : 'texturas/') + key + '.webp',
+          const m = await withDeadline(
+            new THREE.TextureLoader().loadAsync((key === 'lua' ? 'imagens/' : 'texturas/') + key + '.webp'),
           );
           if (key === 'lua') m.encoding = THREE.sRGBEncoding;
           maps[key] = m;
@@ -41,17 +61,31 @@
         console.warn('Usando alternativa local para ' + key);
         if (!model) maps[key] = null;
       }
-      const progress = Math.round((95 * ++loaded) / (files.length + textures.length));
-      $('progress-fill').style.width = progress + '%';
-      $('loading-percent').textContent = progress + '%';
+      loading.progress(
+        50 + Math.round((37 * ++loaded) / (files.length + textures.length)),
+        'Carregando os detalhes',
+      );
     }
     await Promise.all([...files.map((k) => load(k, true)), ...textures.map((k) => load(k, false))]);
+    // Dá ao navegador uma oportunidade de pintar a etapa antes de montar a cena.
+    const paint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    await paint();
     const s = createStudio(scene, renderer, { models, maps });
     s.camera = camera;
     s.low = (navigator.deviceMemory || 8) <= 3;
     buildSuite(s);
+    loading.progress(90, 'Montando o quarto');
+    await paint();
     furnish(s);
     entertainment(s);
+    // A porta fechada oculta os móveis. Renderize só o corredor até a entrada.
+    for (const group of [s.hall, s.door]) group.traverse((o) => o.layers.enable(1));
+    scene.traverse((o) => {
+      if (o.isLight) o.layers.enable(1);
+    });
+    camera.layers.set(1);
+    loading.progress(96, 'Acendendo as luzes');
+    await paint();
     // Sombra da janela. Geometria imóvel permite reutilizar o mapa.
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -71,7 +105,7 @@
       o.receiveShadow = !!o.material.isMeshStandardMaterial;
     });
     renderer.shadowMap.autoUpdate = false;
-    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = false;
     const audio = new AudioEngine();
     let timer;
     function message(text) {
@@ -174,6 +208,8 @@
       message('Viu mo, eu presto atenção em cada coisinha que vc me fala ❤️');
     }
     function enter() {
+      camera.layers.set(0);
+      renderer.shadowMap.needsUpdate = true;
       phase = 'moving';
       $('door-prompt').classList.remove('visible');
       audio.unlock().then((ok) => {
@@ -345,9 +381,8 @@
       requestAnimationFrame(animate);
     }
     animate(performance.now());
-    $('progress-fill').style.width = '100%';
-    $('loading-percent').textContent = '100%';
-    $('loading-screen').classList.add('hidden');
+    loading.progress(100, 'Tudo pronto');
+    loading.finish();
     $('door-prompt').classList.add('visible');
   } catch (e) {
     fail(e);

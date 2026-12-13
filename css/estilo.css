@@ -47,8 +47,8 @@ body {
   gap: 18px;
   background: radial-gradient(circle at 50% 38%, #131e3a 0%, #070b14 72%);
   transition:
-    opacity 0.7s ease,
-    visibility 0.7s ease;
+    opacity 0.28s ease,
+    visibility 0.28s ease;
   padding: 24px;
   text-align: center;
 }
@@ -98,6 +98,10 @@ body {
   background: linear-gradient(90deg, #88a4ff, #ffd28a);
   border-radius: 999px;
   transition: width 0.25s ease;
+}
+
+#retry-load[hidden] {
+  display: none;
 }
 
 .loading-percent {

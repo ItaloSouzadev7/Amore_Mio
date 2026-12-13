@@ -126,7 +126,6 @@ function buildSuite(s) {
     }
     for (let j = 0; j < 5; j++) cylinder(room, warm, 3.8 * i, 3.39, -3 + j * 1.5, 0.065, 0.02);
   }
-  box(room, wall, 0, 2.9, 4.07, 1.2, 1, 0.14);
   box(room, wall, 0, 0.29, -4.07, 4, 0.58, 0.14);
   box(room, wall, 0, 3.17, -4.07, 4, 0.46, 0.14);
   for (const y of [0.58, 2.94]) box(room, gold, 0, y, -3.97, 4, 0.07, 0.15);
@@ -191,14 +190,16 @@ function buildSuite(s) {
   }
   s.curtains = curtains;
   s.moonGlow = glow(room, 0xffe4ff, -1.05, 2.9, -7.44, 3, 0.47);
+  const hall = (s.hall = group(scene));
+  box(hall, wall, 0, 2.9, 4.07, 1.42, 1, 0.14);
   // Corredor e placa suspensa
-  box(room, wood, 0, -0.05, 5.7, 5, 0.1, 3.4);
+  box(hall, wood, 0, -0.05, 5.7, 5, 0.1, 3.4);
   for (const i of [-1, 1]) {
-    box(room, wood, i * 1.71, 1.65, 4.16, 2.1, 3.3, 0.09);
-    box(room, gold, i * 0.634, 1.23, 4.19, 0.07, 2.46, 0.4);
-    for (let j = 0; j < 22; j++) box(room, cream, i * (0.74 + 0.075 * j), 1.66, 4.25, 0.044, 3.32, 0.08);
+    box(hall, wood, i * 1.71, 1.65, 4.16, 2.1, 3.3, 0.09);
+    box(hall, gold, i * 0.634, 1.23, 4.19, 0.07, 2.46, 0.4);
+    for (let j = 0; j < 22; j++) box(hall, cream, i * (0.74 + 0.075 * j), 1.66, 4.25, 0.044, 3.32, 0.08);
   }
-  box(room, gold, 0, 2.44, 4.2, 1.34, 0.08, 0.4);
+  box(hall, gold, 0, 2.44, 4.2, 1.34, 0.08, 0.4);
   const door = (s.door = group(scene, -0.6, 0, 4));
   part(
     door,
@@ -241,7 +242,8 @@ function buildSuite(s) {
   box(s.handle, gold, -0.08, 0, 0.06, 0.21, 0.04, 0.04, 0.017);
   s.spark = glow(s.handle, 0xffbd69, -0.06, 0, 0.095, 0.39);
   s.leak = light(scene, 0xff9251, 0, 0.13, 4.49, 2, 2.3);
-  box(room, warm, 0, 0.008, 4.04, 1.2, 0.016, 0.01);
+  box(hall, warm, 0, 0.008, 4.04, 1.2, 0.016, 0.01);
+  batch(hall);
   s.fill = add(scene, new T.HemisphereLight(0xfff9ee, 0x9797af, 0.77));
   s.key = add(scene, new T.DirectionalLight(0xffecd7, 0.64), 2, 5, 3);
   s.lights = [

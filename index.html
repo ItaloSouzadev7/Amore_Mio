@@ -12,7 +12,22 @@
     <meta property="og:description" content="Nosso quarto, do jeitinho que a gente sonhou. 🌙" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="imagens/suite.jpg" />
-    <link rel="stylesheet" href="css/estilo.css" />
+    <link rel="stylesheet" href="css/estilo.css?v=201" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffe29a' d='M22 2a15 15 0 1 0 5 25A16 16 0 0 1 22 2'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="js/vendor/three.min.js" as="script" fetchpriority="high" />
+    <link rel="preload" href="modelos/quarto.glb" as="fetch" crossorigin />
+    <link rel="preload" href="modelos/cama.glb" as="fetch" crossorigin />
+    <link rel="preload" href="modelos/pc-gamer.glb" as="fetch" crossorigin />
+    <link rel="preload" href="modelos/manetes.glb" as="fetch" crossorigin />
+    <link rel="preload" href="modelos/moto.glb" as="fetch" crossorigin />
+    <link rel="preload" href="imagens/lua.webp" as="image" crossorigin />
+    <link rel="preload" href="texturas/madeira.webp" as="image" crossorigin />
+    <link rel="preload" href="texturas/parede.webp" as="image" crossorigin />
+    <link rel="preload" href="texturas/cobertor.webp" as="image" crossorigin />
+    <link rel="preload" href="texturas/tapete.webp" as="image" crossorigin />
   </head>
   <body>
     <canvas id="scene-canvas"></canvas>
@@ -35,7 +50,8 @@
       <div class="progress-track">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
-      <div class="loading-percent" id="loading-percent">0%</div>
+      <div class="loading-percent" id="loading-percent">Preparando a entrada...</div>
+      <button type="button" class="hud-pill" id="retry-load" hidden>Tentar de novo</button>
     </div>
 
     <!-- Outside Door Prompt -->
@@ -84,19 +100,70 @@
       </div>
     </div>
 
-    <script src="js/vendor/three.min.js"></script>
-    <script src="js/vendor/GLTFLoader.js"></script>
-    <script src="js/vendor/BufferGeometryUtils.js"></script>
-    <script src="js/vendor/RoundedBoxGeometry.js"></script>
-    <script src="js/vendor/Reflector.js"></script>
-    <script src="js/vendor/gsap.min.js"></script>
-    <script src="js/sons.js"></script>
-    <script src="js/materiais.js"></script>
-    <script src="js/suite.js"></script>
-    <script src="js/moveis.js"></script>
-    <script src="js/gamer.js"></script>
-    <script src="js/cantinhos.js"></script>
-    <script src="js/animacoes.js"></script>
-    <script src="js/quarto.js"></script>
+    <script>
+      // Este controle precisa funcionar mesmo se um dos scripts 3D não chegar.
+      const loading = (() => {
+        const label = document.getElementById('loading-percent');
+        const retry = document.getElementById('retry-load');
+        const fill = document.getElementById('progress-fill');
+        let count = 0;
+        let failed = false;
+        function progress(percent, stage) {
+          if (failed) return;
+          fill.style.width = percent + '%';
+          label.textContent = stage + ' · ' + percent + '%';
+        }
+        function fail() {
+          failed = true;
+          label.textContent = 'Não consegui abrir o quarto.';
+          retry.hidden = false;
+          clearTimeout(watchdog);
+        }
+        const watchdog = setTimeout(() => {
+          label.textContent = 'A entrada está demorando mais que o normal.';
+          retry.hidden = false;
+        }, 12000);
+        retry.onclick = () => location.reload();
+        function scriptLoaded(event) {
+          if (event.target.tagName !== 'SCRIPT') return;
+          progress(
+            Math.round((50 * ++count) / document.querySelectorAll('script[defer]').length),
+            'Preparando a entrada',
+          );
+        }
+        function scriptError(event) {
+          if (event.target.tagName === 'SCRIPT' || event.filename) fail();
+        }
+        document.addEventListener('load', scriptLoaded, true);
+        window.addEventListener('error', scriptError, true);
+        return {
+          get failed() {
+            return failed;
+          },
+          progress,
+          fail,
+          finish() {
+            clearTimeout(watchdog);
+            document.removeEventListener('load', scriptLoaded, true);
+            window.removeEventListener('error', scriptError, true);
+            document.getElementById('loading-screen').classList.add('hidden');
+          },
+        };
+      })();
+    </script>
+    <script defer src="js/vendor/three.min.js"></script>
+    <script defer src="js/vendor/GLTFLoader.js"></script>
+    <script defer src="js/vendor/BufferGeometryUtils.js"></script>
+    <script defer src="js/vendor/RoundedBoxGeometry.js"></script>
+    <script defer src="js/vendor/Reflector.js"></script>
+    <script defer src="js/vendor/gsap.min.js"></script>
+    <script defer src="js/sons.js?v=201"></script>
+    <script defer src="js/materiais.js?v=201"></script>
+    <script defer src="js/suite.js?v=201"></script>
+    <script defer src="js/moveis.js?v=201"></script>
+    <script defer src="js/gamer.js?v=201"></script>
+    <script defer src="js/cantinhos.js?v=201"></script>
+    <script defer src="js/animacoes.js?v=201"></script>
+    <script defer src="js/quarto.js?v=201"></script>
   </body>
 </html>

@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis deste projeto estão documentadas neste arquivo.
 
+## [2.0.1] - 2026-12-13
+
+- Carregamento paralelo de modelos, texturas e scripts com indicação de progresso desde a entrada.
+- O corredor é renderizado primeiro. O interior e as sombras passam a ser renderizados ao tocar na maçaneta.
+- Materiais e modelos alternativos após cinco segundos de espera por recurso. O botão de nova tentativa aparece se um script falhar ou a abertura demorar mais de doze segundos.
+
 ## [2.0.0] - 2026-12-13
 
 - Suíte de 10 × 8 m com cama king, iniciais do casal, penteadeira de vidro, closet, TV, Alexa e área gamer.
