@@ -1,83 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Quarto da Selene</title>
-  <meta name="description" content="Um cantinho especial feito pensando em vc." />
-  <meta property="og:title" content="Quarto da Selene" />
-  <meta property="og:description" content="Um cantinho especial feito pensando em vc." />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="imagens/capa-do-link.webp" />
-  <link rel="stylesheet" href="css/estilo.css" />
-</head>
-<body>
-  <canvas id="scene-canvas"></canvas>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Quarto da Selene</title>
+    <meta name="description" content="Nosso quarto, do jeitinho que a gente sonhou. 🌙" />
+    <meta property="og:title" content="Quarto da Selene" />
+    <meta property="og:description" content="Nosso quarto, do jeitinho que a gente sonhou. 🌙" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="imagens/suite.jpg" />
+    <link rel="stylesheet" href="css/estilo.css" />
+  </head>
+  <body>
+    <canvas id="scene-canvas"></canvas>
 
-  <!-- Loading Screen -->
-  <div id="loading-screen" role="status" aria-live="polite">
-    <svg class="moon-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path d="M40.5 10.2C27.4 11.1 17 22 17 35.3c0 13.9 11.3 25.2 25.2 25.2 5.4 0 10.4-1.7 14.5-4.6-2.4.7-4.9 1-7.5 1-14.1 0-25.5-11.4-25.5-25.5 0-9.6 5.3-17.9 13.1-22.2 1.2-.6 2.5-.9 3.7-1z" fill="#FFE29A" opacity="0.25"/>
-      <path d="M38.8 8.5C25.3 10.7 15 22.4 15 36.5 15 52.2 27.8 65 43.5 65c4.7 0 9.1-1.1 13-3.2-10.8 1.2-21-5.8-24.2-16.5C29.7 36.6 32.7 27 40 21.3c2.4-1.9 5.1-3.2 8-3.9-2.8-5.1-5.9-7.9-9.2-8.9z" transform="translate(-4 -4)" fill="#FFE6A3"/>
-    </svg>
-    <h1 class="loading-title">Quarto da Selene</h1>
-    <div class="progress-track">
-      <div class="progress-fill" id="progress-fill"></div>
+    <!-- Loading Screen -->
+    <div id="loading-screen" role="status" aria-live="polite">
+      <svg class="moon-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path
+          d="M40.5 10.2C27.4 11.1 17 22 17 35.3c0 13.9 11.3 25.2 25.2 25.2 5.4 0 10.4-1.7 14.5-4.6-2.4.7-4.9 1-7.5 1-14.1 0-25.5-11.4-25.5-25.5 0-9.6 5.3-17.9 13.1-22.2 1.2-.6 2.5-.9 3.7-1z"
+          fill="#FFE29A"
+          opacity="0.25"
+        />
+        <path
+          d="M38.8 8.5C25.3 10.7 15 22.4 15 36.5 15 52.2 27.8 65 43.5 65c4.7 0 9.1-1.1 13-3.2-10.8 1.2-21-5.8-24.2-16.5C29.7 36.6 32.7 27 40 21.3c2.4-1.9 5.1-3.2 8-3.9-2.8-5.1-5.9-7.9-9.2-8.9z"
+          transform="translate(-4 -4)"
+          fill="#FFE6A3"
+        />
+      </svg>
+      <h1 class="loading-title">Quarto da Selene</h1>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="loading-percent" id="loading-percent">0%</div>
     </div>
-    <div class="loading-percent" id="loading-percent">0%</div>
-  </div>
 
-  <!-- Outside Door Prompt -->
-  <div id="door-prompt">
-    <div class="door-prompt-main">Entra, mo</div>
-    <div class="door-prompt-sub">toca na maçaneta</div>
-  </div>
+    <!-- Outside Door Prompt -->
+    <div id="door-prompt">
+      <div class="door-prompt-main">Entra, mo</div>
+      <div class="door-prompt-sub">toca na maçaneta</div>
+    </div>
 
-  <!-- In-Room HUD -->
-  <div id="hud">
-    <div class="hud-top">
-      <div class="hud-pill hud-counter" id="discovery-counter">0 de 9 cantinhos descobertos</div>
-      <div class="hud-actions">
-        <button type="button" class="hud-pill hidden" id="btn-back">voltar</button>
-        <button type="button" class="hud-pill" id="btn-mute" aria-label="Alternar som">som: ligado</button>
+    <!-- In-Room HUD -->
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-pill hud-counter" id="discovery-counter"></div>
+        <div class="hud-actions">
+          <button type="button" class="hud-pill hidden" id="btn-back">voltar</button>
+          <button type="button" class="hud-pill" id="btn-mute" aria-label="Alternar som">som ligado</button>
+        </div>
+      </div>
+      <div id="explore-hint">Arrasta pra olhar e toca nas estrelas</div>
+    </div>
+
+    <!-- Object Caption Card -->
+    <div id="object-card" role="dialog" aria-live="polite">
+      <p id="object-card-text"></p>
+    </div>
+
+    <!-- Final Card Modal -->
+    <div id="final-modal" role="dialog" aria-modal="true">
+      <div class="final-card">
+        <p id="final-card-text"></p>
+        <div class="final-actions">
+          <button type="button" class="btn-primary" id="btn-whatsapp">Contar pro Italo que entrei</button>
+          <button type="button" class="btn-secondary" id="btn-continue">Continuar explorando</button>
+        </div>
+        <div id="copy-feedback"></div>
       </div>
     </div>
-    <div id="explore-hint">arrasta pra olhar ao redor e toca nos objetos</div>
-  </div>
 
-  <!-- Object Caption Card -->
-  <div id="object-card" role="dialog" aria-live="polite">
-    <p id="object-card-text"></p>
-  </div>
-
-  <!-- Final Card Modal -->
-  <div id="final-modal" role="dialog" aria-modal="true">
-    <div class="final-card">
-      <p id="final-card-text"></p>
-      <div class="final-actions">
-        <button type="button" class="btn-primary" id="btn-whatsapp">Contar pro Italo que entrei</button>
-        <button type="button" class="btn-secondary" id="btn-continue">Continuar explorando</button>
+    <!-- WebGL Fallback -->
+    <div id="webgl-fallback">
+      <div class="fallback-box">
+        <h2>Quarto da Selene</h2>
+        <p>
+          Seu navegador não conseguiu iniciar o modo 3D (WebGL). Tente abrir em um navegador atualizado com
+          aceleração gráfica ativada.
+        </p>
       </div>
-      <div id="copy-feedback"></div>
     </div>
-  </div>
 
-  <!-- WebGL Fallback -->
-  <div id="webgl-fallback">
-    <div class="fallback-box">
-      <h2>Quarto da Selene</h2>
-      <p>Seu navegador não conseguiu iniciar o modo 3D (WebGL). Tente abrir em um navegador atualizado com aceleração gráfica ativada.</p>
-    </div>
-  </div>
-
-  <!-- Three.js 0.147.0 UMD, GLTFLoader & GSAP 3.12.5 UMD -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-
-  <!-- App Modules -->
-  <script src="js/sons.js"></script>
-  <script src="js/animacoes.js"></script>
-  <script src="js/quarto.js"></script>
-</body>
+    <script src="js/vendor/three.min.js"></script>
+    <script src="js/vendor/GLTFLoader.js"></script>
+    <script src="js/vendor/BufferGeometryUtils.js"></script>
+    <script src="js/vendor/RoundedBoxGeometry.js"></script>
+    <script src="js/vendor/Reflector.js"></script>
+    <script src="js/vendor/gsap.min.js"></script>
+    <script src="js/sons.js"></script>
+    <script src="js/materiais.js"></script>
+    <script src="js/suite.js"></script>
+    <script src="js/moveis.js"></script>
+    <script src="js/gamer.js"></script>
+    <script src="js/cantinhos.js"></script>
+    <script src="js/animacoes.js"></script>
+    <script src="js/quarto.js"></script>
+  </body>
 </html>

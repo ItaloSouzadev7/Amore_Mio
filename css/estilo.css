@@ -16,7 +16,8 @@
   user-select: none;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100%;
@@ -24,7 +25,7 @@ html, body {
   overflow: hidden;
   background: var(--bg-night);
   color: var(--text-main);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 #scene-canvas {
@@ -46,7 +47,9 @@ html, body {
   justify-content: center;
   gap: 18px;
   background: radial-gradient(circle at 50% 38%, #131e3a 0%, #070b14 72%);
-  transition: opacity 0.7s ease, visibility 0.7s ease;
+  transition:
+    opacity 0.7s ease,
+    visibility 0.7s ease;
   padding: 24px;
   text-align: center;
 }
@@ -65,8 +68,13 @@ html, body {
 }
 
 @keyframes gentleFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 .loading-title {
@@ -119,7 +127,9 @@ html, body {
   text-align: center;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
   max-width: 88vw;
 }
 
@@ -178,7 +188,10 @@ html, body {
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.2s ease, opacity 0.25s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.2s ease,
+    opacity 0.25s ease;
 }
 
 .hud-pill:active {
@@ -247,7 +260,10 @@ html, body {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    visibility 0.3s ease;
   text-align: center;
 }
 
@@ -280,7 +296,9 @@ html, body {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.5s ease, visibility 0.5s ease;
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s ease;
 }
 
 #final-modal.visible {
@@ -316,7 +334,8 @@ html, body {
   gap: 10px;
 }
 
-.btn-primary, .btn-secondary {
+.btn-primary,
+.btn-secondary {
   width: 100%;
   padding: 13px 16px;
   border-radius: 14px;
@@ -324,10 +343,13 @@ html, body {
   font-weight: 600;
   cursor: pointer;
   border: none;
-  transition: transform 0.15s ease, opacity 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    opacity 0.2s ease;
 }
 
-.btn-primary:active, .btn-secondary:active {
+.btn-primary:active,
+.btn-secondary:active {
   transform: scale(0.98);
 }
 
@@ -386,5 +408,64 @@ html, body {
   }
   * {
     transition-duration: 0.05s !important;
+  }
+}
+
+:root {
+  --navy-card: rgba(17, 32, 47, 0.82);
+  --text-muted: #fff0df;
+  --border-soft: #ffddb64a;
+}
+#hud:not(.visible) {
+  visibility: hidden;
+}
+.final-card {
+  display: block;
+  max-height: 89dvh;
+  overflow-y: auto;
+  background: linear-gradient(145deg, #23384afa, #101d30fa);
+  scrollbar-width: thin;
+}
+#final-card-text {
+  font:
+    normal 1.04rem/1.4 Georgia,
+    serif;
+  margin-bottom: 20px;
+  color: #fff3de;
+}
+#object-card.visible {
+  pointer-events: none;
+}
+#door-prompt {
+  padding: 12px 32px;
+  border-color: #fddcab75;
+}
+.door-prompt-main {
+  font:
+    italic 1.68rem Georgia,
+    serif;
+}
+.hud-pill {
+  min-height: 40px;
+  white-space: nowrap;
+}
+@media (max-width: 470px) {
+  .hud-top {
+    left: 8px;
+    right: 8px;
+    gap: 4px;
+  }
+  .hud-pill {
+    font-size: 0.74rem;
+    padding: 7px 10px;
+  }
+  .hud-actions {
+    gap: 4px;
+  }
+  .final-card {
+    padding: 18px;
+  }
+  #final-card-text {
+    font-size: 0.98rem;
   }
 }
