@@ -22,7 +22,7 @@ Há 14 descobertas por visita.
 - **Guarda-roupa, closet e roupinhas**. Abra as portas espelhadas, toque no vão para entrar e explore a prateleira. Use **voltar** para sair.
 - **TV, Alexa e moto**. A TV exibe uma cena noturna. A Alexa alterna o modo romântico localmente, sem microfone ou conta externa.
 
-Completar os 14 cantinhos libera uma mensagem extra. Recarregar a página reinicia a experiência.
+Ao completar os 14 cantinhos, a carta **Pra minha Selene...** aparece uma vez. Leia até a assinatura para revelar a última pergunta. Toque no contador para reler. Se a luminária for a última descoberta, a carta dos 14 cantinhos tem prioridade. Acenda e apague a luminária para abrir a carta dela. Recarregar a página reinicia a experiência.
 
 ## Executar
 

@@ -445,3 +445,215 @@ body {
 #hud:not(.visible) {
   visibility: hidden;
 }
+
+.hud-counter:enabled {
+  pointer-events: auto;
+  cursor: pointer;
+  border-color: #ffdb9488;
+  color: #ffdfa3;
+}
+#keepsake {
+  --gold: #ffe0a6;
+  position: fixed;
+  margin: auto;
+  width: min(92vw, 540px);
+  max-width: none;
+  max-height: none;
+  height: min(88vh, 850px);
+  height: min(88dvh, 850px);
+  padding: 0;
+  overflow: hidden;
+  color: #fff3e4;
+  background:
+    radial-gradient(ellipse at top, #394e6c 0%, transparent 43%),
+    linear-gradient(156deg, #192c44, #121c31 58%, #32243b);
+  border: 1px solid #fcd99688;
+  border-radius: 26px;
+  box-shadow:
+    0 30px 100px #040815cc,
+    inset 0 0 42px #e9bb8020;
+}
+#keepsake[open] {
+  display: flex;
+  flex-direction: column;
+}
+#keepsake::backdrop {
+  background: #061123ac;
+  backdrop-filter: blur(5px);
+}
+#close-keepsake {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  right: 7px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #18243cbb;
+  color: var(--gold);
+  font: 24px Georgia;
+  cursor: pointer;
+}
+#letter-scroll {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  padding: 30px clamp(21px, 6vw, 42px) 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: #f2d39870 transparent;
+  font:
+    clamp(17px, 2.12vh, 19px)/1.58 Georgia,
+    serif;
+}
+#keepsake header {
+  text-align: center;
+}
+#keepsake h2 {
+  font: italic clamp(26px, 6.5vw, 34px) Georgia;
+  color: var(--gold);
+  margin: 17px 0 26px;
+}
+.crescent {
+  margin: auto;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  box-shadow: inset 12px -5px 0 var(--gold);
+  filter: drop-shadow(0 0 10px #ffd78996);
+  transform: rotate(-21deg);
+}
+.crescent::after {
+  content: '✦';
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: var(--gold);
+  font-size: 16px;
+}
+#love-letter p {
+  margin: 0 0 1em;
+}
+#love-letter p:nth-last-child(4),
+#love-letter p:nth-last-child(2) {
+  color: var(--gold);
+  font-weight: bold;
+}
+#love-letter p:last-child {
+  text-align: right;
+  font-style: italic;
+  font-size: 1.06em;
+}
+#last-question {
+  margin: 0;
+}
+#last-question:not(:empty) {
+  text-align: center;
+  text-wrap: balance;
+  margin: 22px auto 10px;
+  padding: 19px 0 10px;
+  border-top: 1px solid #ffe5af50;
+  color: var(--gold);
+  font:
+    italic 1.44em/1.32 Georgia,
+    serif;
+  text-shadow: 0 0 20px #ffc27870;
+}
+#keepsake footer {
+  position: relative;
+  text-align: center;
+  padding: 5px 20px 16px;
+}
+#reading-hint {
+  display: block;
+  font-size: 13px;
+  color: var(--gold);
+  height: 23px;
+}
+#keep-exploring {
+  max-width: 310px;
+  border: 1px solid #ffe0a647;
+}
+.stardust,
+.stardust::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 8%, #ffd989 1px, transparent 2px),
+    radial-gradient(circle at 81% 18%, #fff 1px, transparent 2px),
+    radial-gradient(circle at 48% 73%, #fff 0.5px, transparent 1.5px);
+  background-size:
+    129px 141px,
+    183px 182px,
+    103px 98px;
+  opacity: 0.48;
+  mask-image: linear-gradient(#000, transparent 36%, transparent 70%, #000);
+}
+.stardust::after {
+  transform: translate(18px, 25px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #keepsake[open] {
+    animation: unfold 1.05s cubic-bezier(0.17, 0.76, 0.28, 1) both;
+  }
+  #keepsake[open]::backdrop {
+    animation: fade-letter 0.85s both;
+  }
+  #keepsake[open] .crescent {
+    animation: moonrise 1.65s ease-out both;
+  }
+  #keepsake[open] .stardust {
+    animation: twinkle 3.5s ease-in-out infinite alternate;
+  }
+  #keepsake[open] #love-letter {
+    animation: fade-letter 1.1s 0.38s both;
+  }
+  #last-question:not(:empty) {
+    animation: unfold 1.35s 0.18s both;
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.95);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: none;
+  }
+}
+@keyframes moonrise {
+  from {
+    opacity: 0;
+    transform: translateY(15px) rotate(-72deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-21deg);
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.85;
+    transform: translateY(-8px);
+  }
+}
+@keyframes fade-letter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

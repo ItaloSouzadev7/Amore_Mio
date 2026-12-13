@@ -195,17 +195,61 @@
       );
       return (small || closest).object.name;
     }
+    const letter = $('keepsake');
+    const paper = $('letter-scroll');
+    const question = $('last-question');
+    const replay = $('discovery-counter');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let revealTimer;
+    for (const line of LOVE_LETTER) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      $('love-letter').append(paragraph);
+    }
+    // A pausa começa na assinatura, para que ela possa ler no próprio ritmo.
+    function readingProgress() {
+      if (!letter.open || question.textContent) return;
+      const atEnd = paper.scrollHeight - paper.scrollTop - paper.clientHeight <= 12;
+      $('reading-hint').textContent = atEnd ? '✦  ·  ✦' : 'Desliza pra ler ↓';
+      if (!atEnd) {
+        clearTimeout(revealTimer);
+        revealTimer = null;
+      } else if (!revealTimer) {
+        revealTimer = setTimeout(() => {
+          if (!letter.open) return;
+          question.textContent = LAST_QUESTION;
+          $('reading-hint').textContent = '';
+          paper.scrollTo({ top: paper.scrollHeight, behavior: reduced ? 'instant' : 'smooth' });
+        }, 2600);
+      }
+    }
+    paper.addEventListener('scroll', readingProgress);
+    new ResizeObserver(readingProgress).observe(paper);
+    function openLetter() {
+      phase = 'keepsake';
+      message('');
+      question.textContent = '';
+      letter.showModal();
+      paper.scrollTop = 0;
+      readingProgress();
+    }
+    replay.onclick = () => {
+      if (celebrated && phase === 'inside') openLetter();
+    };
+    $('close-keepsake').onclick = $('keep-exploring').onclick = () => letter.close();
+    letter.onclose = () => {
+      clearTimeout(revealTimer);
+      revealTimer = null;
+      phase = 'inside';
+    };
     function surprise() {
-      if (
-        phase === 'letter' ||
-        seen.size !== ids.length ||
-        celebrated ||
-        modal.classList.contains('visible')
-      )
-        return;
       celebrated = true;
+      phase = 'celebrating';
+      replay.disabled = false;
+      replay.title = 'Reler a carta';
+      replay.textContent = '✉  ' + ids.length + ' de ' + ids.length + ' · reler';
       fx.celebrate();
-      message('Viu mo, eu presto atenção em cada coisinha que vc me fala ❤️');
+      setTimeout(openLetter, reduced ? 600 : 3200);
     }
     function enter() {
       camera.layers.set(0);
@@ -257,7 +301,8 @@
         back.classList.toggle('hidden', !history.length);
         if (saved) return;
         if (id !== 'caixa_som' && id !== 'guarda_roupa') spot.run();
-        if (id === 'abajur' && s.night) {
+        const complete = !celebrated && seen.size === ids.length;
+        if (!complete && id === 'abajur' && s.night) {
           phase = 'letter';
           setTimeout(() => {
             modal.classList.add('visible');
@@ -265,7 +310,7 @@
           }, 950);
         } else if (id !== 'caixa_som' || audio.songPlaying)
           message(spot.text + (id === 'guarda_roupa' ? ' ✨ Toca pra entrar.' : ''));
-        if (seen.size === ids.length) setTimeout(surprise, 3100);
+        if (complete) surprise();
       });
     }
     canvas.onpointerdown = (e) => {
@@ -311,7 +356,6 @@
     $('btn-continue').onclick = () => {
       modal.classList.remove('visible');
       phase = 'inside';
-      surprise();
     };
     $('btn-whatsapp').onclick = async () => {
       const num = WHATSAPP_NUMBER.replace(/\D/g, '');

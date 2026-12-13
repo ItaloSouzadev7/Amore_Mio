@@ -183,6 +183,7 @@ function choreography(s, a, camera, message) {
     tween(s.vanityLed.material.color, { g: s.drawerOpen ? 1 : 0.53, b: s.drawerOpen ? 0.95 : 0.43 });
   }
   function celebrate() {
+    if (reduced) return;
     s.party = true;
     s.lights.forEach((l, i) => tween(l, { intensity: 2.86, delay: i * 0.37, yoyo: true, repeat: 1 }, 0.67));
     setTimeout(() => {

@@ -12,7 +12,7 @@
     <meta property="og:description" content="Nosso quarto, do jeitinho que a gente sonhou. 🌙" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="imagens/suite.jpg" />
-    <link rel="stylesheet" href="css/estilo.css?v=201" />
+    <link rel="stylesheet" href="css/estilo.css?v=210" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffe29a' d='M22 2a15 15 0 1 0 5 25A16 16 0 0 1 22 2'/%3E%3C/svg%3E"
@@ -63,7 +63,7 @@
     <!-- In-Room HUD -->
     <div id="hud">
       <div class="hud-top">
-        <div class="hud-pill hud-counter" id="discovery-counter"></div>
+        <button type="button" class="hud-pill hud-counter" id="discovery-counter" disabled></button>
         <div class="hud-actions">
           <button type="button" class="hud-pill hidden" id="btn-back">voltar</button>
           <button type="button" class="hud-pill" id="btn-mute" aria-label="Alternar som">som ligado</button>
@@ -88,6 +88,23 @@
         <div id="copy-feedback"></div>
       </div>
     </div>
+
+    <dialog id="keepsake" aria-labelledby="keepsake-title">
+      <div class="stardust" aria-hidden="true"></div>
+      <button type="button" id="close-keepsake" aria-label="Fechar carta">×</button>
+      <article id="letter-scroll" tabindex="0" autofocus>
+        <header>
+          <div class="crescent" aria-hidden="true"></div>
+          <h2 id="keepsake-title">Pra minha Selene...</h2>
+        </header>
+        <div id="love-letter"></div>
+        <p id="last-question" aria-live="polite"></p>
+      </article>
+      <footer>
+        <span id="reading-hint">Desliza pra ler ↓</span>
+        <button type="button" id="keep-exploring" class="btn-secondary">Continuar explorando</button>
+      </footer>
+    </dialog>
 
     <!-- WebGL Fallback -->
     <div id="webgl-fallback">
@@ -157,13 +174,13 @@
     <script defer src="js/vendor/RoundedBoxGeometry.js"></script>
     <script defer src="js/vendor/Reflector.js"></script>
     <script defer src="js/vendor/gsap.min.js"></script>
-    <script defer src="js/sons.js?v=201"></script>
-    <script defer src="js/materiais.js?v=201"></script>
-    <script defer src="js/suite.js?v=201"></script>
-    <script defer src="js/moveis.js?v=201"></script>
-    <script defer src="js/gamer.js?v=201"></script>
-    <script defer src="js/cantinhos.js?v=201"></script>
-    <script defer src="js/animacoes.js?v=201"></script>
-    <script defer src="js/quarto.js?v=201"></script>
+    <script defer src="js/sons.js?v=210"></script>
+    <script defer src="js/materiais.js?v=210"></script>
+    <script defer src="js/suite.js?v=210"></script>
+    <script defer src="js/moveis.js?v=210"></script>
+    <script defer src="js/gamer.js?v=210"></script>
+    <script defer src="js/cantinhos.js?v=210"></script>
+    <script defer src="js/animacoes.js?v=210"></script>
+    <script defer src="js/quarto.js?v=210"></script>
   </body>
 </html>

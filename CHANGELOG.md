@@ -2,6 +2,11 @@
 
 Todas as mudanças notáveis deste projeto estão documentadas neste arquivo.
 
+## [2.1.0] - 2026-12-13
+
+- Carta animada ao completar os 14 cantinhos, com a pergunta final revelada após a leitura.
+- Releitura pelo contador e prioridade da surpresa quando a luminária é a última descoberta.
+
 ## [2.0.1] - 2026-12-13
 
 - Carregamento paralelo de modelos, texturas e scripts com indicação de progresso desde a entrada.

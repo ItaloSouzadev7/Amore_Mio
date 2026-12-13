@@ -16,6 +16,23 @@ Boa noite, luz da minha noite.
 
 Com carinho, seu Italo. 🌙❤️`;
 
+const LOVE_LETTER = [
+  'Mo, eu queria fazer alguma coisa pra te impressionar, alguma coisa diferente, que fosse só sua.',
+  'Então resolvi transformar um pouquinho da sua imaginação em realidade, mesmo que por enquanto seja através de uma tela.',
+  'Enquanto eu fazia cada detalhe desse quarto, ficava imaginando sua reação, seu sorriso e até as coisas que vc provavelmente ia falar kkkkk.',
+  'E sabe o que é mais engraçado?',
+  'É que eu nunca te abracei, nunca segurei sua mão, nunca olhei nos seus olhos pessoalmente e, mesmo assim, vc já consegue deixar meus dias mais bonitos.',
+  'Gosto de ouvir sobre suas coisas, seus sonhos, suas vontades e até suas pequenas implicâncias. Gosto de conhecer cada pedacinho de quem vc é.',
+  'Ainda tem tanta coisa que eu quero descobrir sobre vc, tanta conversa que quero ter e tanta risada que quero dividir.',
+  'Não sei o que o futuro reserva pra gente, mas confesso que tenho muita vontade de descobrir.',
+  'E espero que um dia eu possa fazer alguma coisa pra te impressionar de novo, só que dessa vez estando pertinho de vc, pra não precisar imaginar o seu sorriso.',
+  'Pra poder ver ele.',
+  'Por enquanto, deixo aqui um pedacinho do carinho que tenho por vc, feito do meu jeitinho, com algumas linhas de código e muita vontade de te fazer feliz.',
+  'Eu gosto muito de vc, Alicia. ❤️',
+  'Minha Selene, minha luz da noite. 🌙',
+];
+const LAST_QUESTION = 'Mas e aí, mo... consegui te impressionar? 🥹❤️';
+
 // Centro, dimensões da área de toque, posição da câmera e ação.
 function destinations(s, a, fx) {
   const spot = (text, center, size, eye, run) => ({ text, center, size, eye, run });
