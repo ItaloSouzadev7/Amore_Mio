@@ -1,13 +1,12 @@
 :root {
   --bg-night: #070b14;
-  --navy-card: rgba(12, 18, 34, 0.84);
-  --border-soft: rgba(180, 200, 255, 0.16);
   --text-main: #f4f6ff;
-  --text-muted: #b7c2e2;
   --accent-warm: #ffd28a;
-  --accent-rose: #ff7fa3;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --navy-card: rgba(17, 32, 47, 0.82);
+  --text-muted: #fff0df;
+  --border-soft: #ffddb64a;
 }
 
 * {
@@ -118,7 +117,6 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 14px 22px;
   background: var(--navy-card);
   border: 1px solid var(--border-soft);
   border-radius: 18px;
@@ -131,6 +129,8 @@ body {
     opacity 0.5s ease,
     transform 0.5s ease;
   max-width: 88vw;
+  padding: 12px 32px;
+  border-color: #fddcab75;
 }
 
 #door-prompt.visible {
@@ -138,9 +138,10 @@ body {
 }
 
 .door-prompt-main {
-  font-size: 1.1rem;
-  font-weight: 600;
   color: var(--accent-warm);
+  font:
+    italic 1.68rem Georgia,
+    serif;
 }
 
 .door-prompt-sub {
@@ -192,6 +193,8 @@ body {
     transform 0.15s ease,
     background 0.2s ease,
     opacity 0.25s ease;
+  min-height: 40px;
+  white-space: nowrap;
 }
 
 .hud-pill:active {
@@ -270,8 +273,8 @@ body {
 #object-card.visible {
   opacity: 1;
   visibility: visible;
-  pointer-events: auto;
   transform: translate(-50%, 0);
+  pointer-events: none;
 }
 
 #object-card-text {
@@ -311,21 +314,24 @@ body {
   width: min(430px, 92vw);
   padding: 26px 22px;
   border-radius: 22px;
-  background: rgba(13, 20, 38, 0.94);
   border: 1px solid rgba(255, 210, 138, 0.32);
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.62);
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  display: block;
+  max-height: 89dvh;
+  overflow-y: auto;
+  background: linear-gradient(145deg, #23384afa, #101d30fa);
+  scrollbar-width: thin;
 }
 
 #final-card-text {
   margin: 0;
-  font-size: 1rem;
-  line-height: 1.62;
-  color: var(--text-main);
   white-space: pre-line;
+  font:
+    normal 1.04rem/1.4 Georgia,
+    serif;
+  margin-bottom: 20px;
+  color: #fff3de;
 }
 
 .final-actions {
@@ -411,44 +417,6 @@ body {
   }
 }
 
-:root {
-  --navy-card: rgba(17, 32, 47, 0.82);
-  --text-muted: #fff0df;
-  --border-soft: #ffddb64a;
-}
-#hud:not(.visible) {
-  visibility: hidden;
-}
-.final-card {
-  display: block;
-  max-height: 89dvh;
-  overflow-y: auto;
-  background: linear-gradient(145deg, #23384afa, #101d30fa);
-  scrollbar-width: thin;
-}
-#final-card-text {
-  font:
-    normal 1.04rem/1.4 Georgia,
-    serif;
-  margin-bottom: 20px;
-  color: #fff3de;
-}
-#object-card.visible {
-  pointer-events: none;
-}
-#door-prompt {
-  padding: 12px 32px;
-  border-color: #fddcab75;
-}
-.door-prompt-main {
-  font:
-    italic 1.68rem Georgia,
-    serif;
-}
-.hud-pill {
-  min-height: 40px;
-  white-space: nowrap;
-}
 @media (max-width: 470px) {
   .hud-top {
     left: 8px;
@@ -468,4 +436,8 @@ body {
   #final-card-text {
     font-size: 0.98rem;
   }
+}
+
+#hud:not(.visible) {
+  visibility: hidden;
 }

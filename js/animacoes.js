@@ -190,5 +190,5 @@ function choreography(s, a, camera, message) {
       mood();
     }, 5300);
   }
-  return { view, origin, intro, move, update, open, vanity, celebrate, message, mood, bounce };
+  return { view, intro, move, update, open, vanity, celebrate, message, mood, bounce };
 }

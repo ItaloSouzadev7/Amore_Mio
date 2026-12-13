@@ -165,8 +165,7 @@ function createStudio(scene, renderer, resources) {
   function batch(p) {
     const groups = new Map();
     for (const o of p.children) {
-      if (!o.isMesh || o.isReflector || o.material.transparent || o.userData.dynamic || o.children.length)
-        continue;
+      if (!o.isMesh || o.isReflector || o.material.transparent || o.children.length) continue;
       const key = o.material;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(o);
@@ -227,7 +226,6 @@ function createStudio(scene, renderer, resources) {
     mirror,
     mirrors,
     batch,
-    frame: 0,
   };
   return studio;
 }

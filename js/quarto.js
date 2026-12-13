@@ -319,7 +319,6 @@
     let last = 0,
       slow = 0;
     function animate(now) {
-      s.frame++;
       fx.update(now / 1000);
       for (const icon of markers) {
         const id = icon.name;

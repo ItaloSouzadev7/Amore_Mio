@@ -18,7 +18,7 @@ Com carinho, seu Italo. 🌙❤️`;
 
 // Centro, dimensões da área de toque, posição da câmera e ação.
 function destinations(s, a, fx) {
-  const spot = (text, center, size, eye, run, zone = 'room') => ({ text, center, size, eye, run, zone });
+  const spot = (text, center, size, eye, run) => ({ text, center, size, eye, run });
   return {
     caixa_som: spot(
       'Quando a sua chegar, a primeira música é por minha conta tá',
@@ -27,7 +27,6 @@ function destinations(s, a, fx) {
       [4.22, 1.34, -1.97],
       () =>
         a.playSpeakerSong(() => fx.message('Mo, não consegui tocar a música. Toca de novo pra tentar.')),
-      'desk',
     ),
     pc_gamer: spot(
       'Teu cantinho pronto pra gente madrugar jogando e rindo junto, mo',
@@ -38,7 +37,6 @@ function destinations(s, a, fx) {
         s.boost = true;
         a.playPC();
       },
-      'desk',
     ),
     manetes: spot(
       'A branca já é sua mo, pra vc jogar comigo',
@@ -49,7 +47,6 @@ function destinations(s, a, fx) {
         fx.bounce(s.controls.position, 'y', 0.143);
         a.playControllers();
       },
-      'desk',
     ),
     cama: spot(
       'Só falta vc nela mesmo amor',
@@ -101,7 +98,6 @@ function destinations(s, a, fx) {
         fx.bounce(s.clothes.rotation, 'y', 0.43);
         a.playClothes();
       },
-      'closet',
     ),
     penteadeira: spot(
       'Toda de vidro do jeitinho que vc me falou mo, eu lembro de tudo viu',
@@ -123,7 +119,6 @@ function destinations(s, a, fx) {
       [1.84, 2.73, 0.41],
       [-2.95, 1.51, 2.34],
       () => fx.open(),
-      'closet',
     ),
     alexa: spot(
       'Alexa, deixa o nosso quarto do jeitinho que o amor da minha vida gosta',
