@@ -1,4 +1,4 @@
-// Web Audio API synthesizer + optional MP3 loader for Quarto da Selene
+// Efeitos e ambiente em Web Audio. O refrão usa a gravação local.
 class AudioEngine {
   constructor() {
     this.ctx = null;
@@ -17,7 +17,7 @@ class AudioEngine {
     this.mp3Buffers = {
       musica: null,
       porta: null,
-      boaNoite: null
+      boaNoite: null,
     };
     this.mp3PreloadStarted = false;
     this.ambientMp3Source = null;
@@ -30,21 +30,13 @@ class AudioEngine {
     this.ambientDelay = null;
     this.ambientDelayFeedback = null;
 
-    // Speaker song state ("Mega Hair" chorus @ 133 BPM, 4/4 or optional audio/mega-hair.mp3)
-    this.bpm = 133;
-    this.beatDur = 60 / this.bpm;
+    this.songAudioEl = new Audio('audio/mega-hair.mp3');
+    this.songAudioEl.preload = 'none';
     this.songPlaying = false;
-    this.songTimer = null;
-    this.songEndTimer = null;
-    this.songStartTime = 0;
-    this.songStep = 0;
-    this.songTotalSteps = 128; // 8 bars * 16 sixteenth-notes
-    this.songNodes = [];
-    this.onSongEndCallback = null;
-    this.songAudioEl = null;
-    this.songSourceNode = null;
-    this.songAnalyser = null;
-    this.songAnalyserData = null;
+    this.songAudioEl.onended = () => this.stopSpeakerSong();
+    this.songAudioEl.onerror = () => {
+      if (this.songPlaying) this._speakerError();
+    };
   }
 
   // Safely ensure AudioContext exists and is resumed on first user gesture
@@ -74,7 +66,10 @@ class AudioEngine {
     };
 
     if (this.ctx.state === 'suspended') {
-      return this.ctx.resume().then(finalizeUnlock).catch(() => false);
+      return this.ctx
+        .resume()
+        .then(finalizeUnlock)
+        .catch(() => false);
     }
     return Promise.resolve(finalizeUnlock());
   }
@@ -82,6 +77,8 @@ class AudioEngine {
   _preloadOptionalMp3s() {
     if (this.mp3PreloadStarted || !this.ctx) return;
     this.mp3PreloadStarted = true;
+    this.songAudioEl.preload = 'auto';
+    this.songAudioEl.load();
 
     // Skip fetch on file:// to avoid CORS console noise; procedural Web Audio handles it seamlessly
     if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
@@ -91,7 +88,7 @@ class AudioEngine {
     const entries = [
       ['musica', 'audio/musica.mp3'],
       ['porta', 'audio/porta.mp3'],
-      ['boaNoite', 'audio/boa-noite-italo.mp3']
+      ['boaNoite', 'audio/boa-noite-italo.mp3'],
     ];
 
     entries.forEach(([key, url]) => {
@@ -243,23 +240,23 @@ class AudioEngine {
     }
 
     const chordPool = [
-      [146.83, 220.00, 277.18, 329.63], // Dmaj7 (D3, A3, C#4, E4)
-      [123.47, 185.00, 220.00, 293.66], // Bm7   (B2, F#3, A3, D4)
-      [98.00,  196.00, 246.94, 329.63], // Gmaj9 (G2, G3, B3, E4)
-      [110.00, 164.81, 220.00, 277.18], // Aadd9 (A2, E3, A3, C#4)
+      [146.83, 220.0, 277.18, 329.63], // Dmaj7 (D3, A3, C#4, E4)
+      [123.47, 185.0, 220.0, 293.66], // Bm7   (B2, F#3, A3, D4)
+      [98.0, 196.0, 246.94, 329.63], // Gmaj9 (G2, G3, B3, E4)
+      [110.0, 164.81, 220.0, 277.18], // Aadd9 (A2, E3, A3, C#4)
       [164.81, 246.94, 293.66, 369.99], // Em9   (E3, B3, D4, F#4)
-      [185.00, 220.00, 277.18, 329.63]  // F#m7  (F#3, A3, C#4, E4)
+      [185.0, 220.0, 277.18, 329.63], // F#m7  (F#3, A3, C#4, E4)
     ];
 
     const celestaScale = [
-      587.33,  // D5
-      659.25,  // E5
-      739.99,  // F#5
-      880.00,  // A5
-      987.77,  // B5
+      587.33, // D5
+      659.25, // E5
+      739.99, // F#5
+      880.0, // A5
+      987.77, // B5
       1174.66, // D6
       1318.51, // E6
-      1479.98  // F#6
+      1479.98, // F#6
     ];
 
     const scheduleTick = () => {
@@ -291,7 +288,9 @@ class AudioEngine {
       this.ambientTimer = null;
     }
     if (this.ambientMp3Source) {
-      try { this.ambientMp3Source.stop(); } catch (_) {}
+      try {
+        this.ambientMp3Source.stop();
+      } catch (_) {}
       this.ambientMp3Source = null;
     }
   }
@@ -359,472 +358,49 @@ class AudioEngine {
     overtone.stop(startTime + 2.5);
   }
 
-  // Tries audio/mega-hair.mp3 first (with optional AnalyserNode), falls back seamlessly to synthesized 133 BPM chorus
-  playSpeakerSong(onEnded) {
-    if (!this._ready()) return;
-    if (this.songPlaying) {
-      this.stopSpeakerSong();
+  playSpeakerSong(onError) {
+    if (this.songPlaying) return this.stopSpeakerSong();
+    if (!this._ready()) return onError();
+    this.onSongError = onError;
+    const el = this.songAudioEl;
+    if (!this.songSourceNode && location.protocol !== 'file:') {
+      this.songAnalyser = this.ctx.createAnalyser();
+      this.songAnalyser.fftSize = 512;
+      this.songAnalyser.smoothingTimeConstant = 0.55;
+      this.spectrum = new Uint8Array(this.songAnalyser.frequencyBinCount);
+      this.songSourceNode = this.ctx.createMediaElementSource(el);
+      this.songSourceNode.connect(this.songAnalyser).connect(this.songGain);
     }
-
-    this.onSongEndCallback = typeof onEnded === 'function' ? onEnded : null;
-    this.songPlaying = true;
-    this.songStartTime = this.ctx.currentTime;
-
-    // Duck ambient smoothly
-    this._rampAmbientGain(0.4);
-
-    let fallbackTriggered = false;
-    const triggerFallback = () => {
-      if (fallbackTriggered || !this.songPlaying) return;
-      fallbackTriggered = true;
-      this._cleanupSongAudioEl();
-      this._startSynthSpeakerSong();
-    };
-
-    try {
-      const audioEl = new Audio('audio/mega-hair.mp3');
-      audioEl.preload = 'auto';
-      audioEl.muted = this.muted;
-      audioEl.volume = this.dimmed ? 0.35 : 0.85;
-      this.songAudioEl = audioEl;
-
-      audioEl.onended = () => {
-        if (this.songPlaying && this.songAudioEl === audioEl) {
-          this.stopSpeakerSong(true);
-        }
-      };
-
-      audioEl.onerror = () => {
-        if (this.songPlaying && this.songAudioEl === audioEl) {
-          triggerFallback();
-        }
-      };
-
-      // Connect to AnalyserNode when same-origin/CORS permits; otherwise play directly with 133 BPM pulse
-      try {
-        const src = this.ctx.createMediaElementSource(audioEl);
-        const analyser = this.ctx.createAnalyser();
-        analyser.fftSize = 128;
-        analyser.smoothingTimeConstant = 0.72;
-        src.connect(analyser);
-        analyser.connect(this.songGain);
-        this.songSourceNode = src;
-        this.songAnalyser = analyser;
-        this.songAnalyserData = new Uint8Array(analyser.frequencyBinCount);
-        audioEl.volume = 1.0;
-
-        const now = this.ctx.currentTime;
-        this.songGain.gain.cancelScheduledValues(now);
-        this.songGain.gain.setValueAtTime(this.songGain.gain.value, now);
-        this.songGain.gain.linearRampToValueAtTime(this.dimmed ? 0.32 : 0.78, now + 0.25);
-      } catch (_) {
-        this.songSourceNode = null;
-        this.songAnalyser = null;
-        this.songAnalyserData = null;
-      }
-
-      const playPromise = audioEl.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          if (this.songPlaying && this.songAudioEl === audioEl) {
-            triggerFallback();
-          }
-        });
-      }
-    } catch (_) {
-      triggerFallback();
-    }
-  }
-
-  _cleanupSongAudioEl() {
-    if (this.songAudioEl) {
-      this.songAudioEl.onended = null;
-      this.songAudioEl.onerror = null;
-      try {
-        this.songAudioEl.pause();
-        this.songAudioEl.currentTime = 0;
-      } catch (_) {}
-      this.songAudioEl = null;
-    }
+    const level = this.dimmed ? 0.32 : 0.78;
     if (this.songSourceNode) {
-      try { this.songSourceNode.disconnect(); } catch (_) {}
-      this.songSourceNode = null;
-    }
-    if (this.songAnalyser) {
-      try { this.songAnalyser.disconnect(); } catch (_) {}
-      this.songAnalyser = null;
-    }
-    this.songAnalyserData = null;
-  }
-
-  // Synthesized instrumental chorus of "Mega Hair" (Netto Brito part. Luan Pereira)
-  // 133 BPM, 4/4, chord progression: D -> A -> Em -> Gm6
-  _startSynthSpeakerSong() {
-    if (!this.songPlaying || !this._ready()) return;
-    this.songStep = 0;
-    this.songNodes = [];
-
-    const now = this.ctx.currentTime;
-    this.songStartTime = now + 0.06;
-
-    this.songGain.gain.cancelScheduledValues(now);
-    this.songGain.gain.setValueAtTime(this.songGain.gain.value, now);
-    this.songGain.gain.linearRampToValueAtTime(this.dimmed ? 0.32 : 0.78, now + 0.25);
-
-    const sixteenth = this.beatDur / 4;
-
-    // 4 chords (1 bar = 16 sixteenth steps each): D -> A -> Em -> Gm6
-    const chords = [
-      { root: 73.42, notes: [293.66, 369.99, 440.00] },         // D  (bass D2)
-      { root: 55.00, notes: [220.00, 277.18, 329.63] },         // A  (bass A1)
-      { root: 82.41, notes: [329.63, 392.00, 493.88] },         // Em (bass E2)
-      { root: 98.00, notes: [293.66, 349.23, 392.00, 466.16] }  // Gm6 (bass G2)
-    ];
-
-    const melodyPhrase = {
-      // Bar 1: D
-      0:  [739.99, 3],
-      3:  [659.25, 2],
-      6:  [587.33, 3],
-      10: [659.25, 3],
-      13: [739.99, 3],
-      // Bar 2: A
-      16: [659.25, 4],
-      22: [554.37, 3],
-      26: [587.33, 3],
-      30: [659.25, 2],
-      // Bar 3: Em
-      32: [587.33, 3],
-      35: [493.88, 3],
-      38: [587.33, 3],
-      42: [659.25, 3],
-      45: [783.99, 3],
-      // Bar 4: Gm6
-      48: [698.46, 4],
-      54: [587.33, 3],
-      58: [466.16, 4],
-      62: [587.33, 2]
-    };
-
-    const lookaheadSec = 0.25;
-    const scheduleAhead = () => {
-      if (!this.songPlaying || !this._ready()) return;
-      const curTime = this.ctx.currentTime;
-
-      while (this.songStep < this.songTotalSteps) {
-        const stepTime = this.songStartTime + this.songStep * sixteenth;
-        if (stepTime > curTime + lookaheadSec) break;
-
-        const barIndex = Math.floor(this.songStep / 16) % 4;
-        const stepInBar = this.songStep % 16;
-        const phraseStep = this.songStep % 64;
-        const chord = chords[barIndex];
-
-        if (stepInBar === 0 || stepInBar === 6 || stepInBar === 8 || stepInBar === 12) {
-          const bassDur = stepInBar === 0 ? sixteenth * 5.2 : sixteenth * 3.2;
-          this._playSongBass(chord.root, stepTime, bassDur);
-        }
-
-        if (stepInBar === 0 || stepInBar === 6 || stepInBar === 8) {
-          this._playArrochaKick(stepTime, stepInBar === 0 ? 0.55 : 0.42);
-        }
-        if (stepInBar === 4 || stepInBar === 12) {
-          this._playArrochaRim(stepTime, 0.28);
-        } else if (stepInBar === 14) {
-          this._playArrochaRim(stepTime, 0.14);
-        }
-        if (stepInBar % 2 === 0) {
-          this._playSoftHat(stepTime, stepInBar % 4 === 2 ? 0.04 : 0.022);
-        }
-
-        if (stepInBar === 2 || stepInBar === 6 || stepInBar === 10 || stepInBar === 14) {
-          this._playSongCompChord(chord.notes, stepTime, sixteenth * 2.2);
-        }
-
-        const mel = melodyPhrase[phraseStep];
-        if (mel) {
-          this._playSongLead(mel[0], stepTime, mel[1] * sixteenth * 0.95);
-        }
-
-        this.songStep++;
-      }
-
-      if (this.songStep >= this.songTotalSteps && !this.songEndTimer) {
-        const remainingMs = Math.max(
-          100,
-          (this.songStartTime + this.songTotalSteps * sixteenth - this.ctx.currentTime) * 1000 + 150
-        );
-        this.songEndTimer = setTimeout(() => {
-          this.stopSpeakerSong(true);
-        }, remainingMs);
-      }
-    };
-
-    scheduleAhead();
-    this.songTimer = setInterval(scheduleAhead, 60);
-  }
-
-  stopSpeakerSong(naturalEnd = false) {
-    if (!this.songPlaying) return;
-    this.songPlaying = false;
-
-    this._cleanupSongAudioEl();
-
-    if (this.songTimer) {
-      clearInterval(this.songTimer);
-      this.songTimer = null;
-    }
-    if (this.songEndTimer) {
-      clearTimeout(this.songEndTimer);
-      this.songEndTimer = null;
-    }
-
-    if (this.ctx && this.songGain) {
-      const now = this.ctx.currentTime;
-      this.songGain.gain.cancelScheduledValues(now);
-      this.songGain.gain.setValueAtTime(this.songGain.gain.value, now);
-      this.songGain.gain.linearRampToValueAtTime(0, now + 0.25);
-    }
-
-    const nodesToStop = this.songNodes.splice(0);
-    setTimeout(() => {
-      nodesToStop.forEach((n) => {
-        try { n.stop(); } catch (_) {}
-      });
-    }, 280);
-
-    this._rampAmbientGain(0.8);
-
-    if (naturalEnd && this.onSongEndCallback) {
-      const cb = this.onSongEndCallback;
-      this.onSongEndCallback = null;
-      cb();
-    } else {
-      this.onSongEndCallback = null;
-    }
-  }
-
-  isSpeakerPlaying() {
-    return this.songPlaying;
-  }
-
-  getBeatPulse() {
-    if (!this.songPlaying || !this.ctx || this.muted) return 0;
-    if (this.songAudioEl && this.songAnalyser && this.songAnalyserData) {
-      this.songAnalyser.getByteFrequencyData(this.songAnalyserData);
-      let sum = 0;
-      const bins = Math.min(8, this.songAnalyserData.length);
-      for (let i = 0; i < bins; i++) {
-        sum += this.songAnalyserData[i];
-      }
-      const avg = bins > 0 ? sum / bins : 0;
-      return Math.min(1, Math.pow(avg / 180, 1.3));
-    }
-    const elapsed = this.ctx.currentTime - this.songStartTime;
-    if (elapsed < 0) return 0;
-    const beatPhase = (elapsed / this.beatDur) % 1;
-    return Math.pow(Math.max(0, 1 - beatPhase * 1.75), 2);
-  }
-
-  _trackSongNode(node) {
-    this.songNodes.push(node);
-    if (this.songNodes.length > 160) {
-      this.songNodes.shift();
-    }
-  }
-
-  _playSongBass(freq, time, dur) {
-    const ctx = this.ctx;
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(freq, time);
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(freq * 2, time);
-
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(280, time);
-
-    gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.linearRampToValueAtTime(0.32, time + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-
-    osc1.connect(gain);
-    osc2.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.songGain);
-
-    osc1.start(time);
-    osc2.start(time);
-    osc1.stop(time + dur + 0.02);
-    osc2.stop(time + dur + 0.02);
-    this._trackSongNode(osc1);
-    this._trackSongNode(osc2);
-  }
-
-  _playArrochaKick(time, level) {
-    const ctx = this.ctx;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(118, time);
-    osc.frequency.exponentialRampToValueAtTime(44, time + 0.11);
-
-    gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.linearRampToValueAtTime(level, time + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.22);
-
-    osc.connect(gain);
-    gain.connect(this.songGain);
-    osc.start(time);
-    osc.stop(time + 0.24);
-    this._trackSongNode(osc);
-  }
-
-  _playArrochaRim(time, level) {
-    const ctx = this.ctx;
-    const osc = ctx.createOscillator();
-    const oscGain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(430, time);
-    osc.frequency.exponentialRampToValueAtTime(210, time + 0.045);
-
-    oscGain.gain.setValueAtTime(0.0001, time);
-    oscGain.gain.linearRampToValueAtTime(level * 0.7, time + 0.003);
-    oscGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.06);
-
-    osc.connect(oscGain);
-    oscGain.connect(this.songGain);
-    osc.start(time);
-    osc.stop(time + 0.07);
-    this._trackSongNode(osc);
-
-    if (this.noiseBuffer) {
-      const noise = ctx.createBufferSource();
-      noise.buffer = this.noiseBuffer;
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(1900, time);
-      bp.Q.setValueAtTime(1.8, time);
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.0001, time);
-      nGain.gain.linearRampToValueAtTime(level * 0.35, time + 0.002);
-      nGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
-
-      noise.connect(bp);
-      bp.connect(nGain);
-      nGain.connect(this.songGain);
-      noise.start(time);
-      noise.stop(time + 0.055);
-      this._trackSongNode(noise);
-    }
-  }
-
-  _playSoftHat(time, level) {
-    if (!this.noiseBuffer) return;
-    const ctx = this.ctx;
-    const noise = ctx.createBufferSource();
-    noise.buffer = this.noiseBuffer;
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.setValueAtTime(6200, time);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.linearRampToValueAtTime(level, time + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.03);
-
-    noise.connect(hp);
-    hp.connect(gain);
-    gain.connect(this.songGain);
-    noise.start(time);
-    noise.stop(time + 0.04);
-    this._trackSongNode(noise);
-  }
-
-  _playSongCompChord(notes, time, dur) {
-    const ctx = this.ctx;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1100, time);
-    filter.frequency.exponentialRampToValueAtTime(520, time + dur);
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.linearRampToValueAtTime(0.06, time + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-
-    filter.connect(gain);
-    gain.connect(this.songGain);
-
-    notes.forEach((f) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(f, time);
-      osc.connect(filter);
-      osc.start(time);
-      osc.stop(time + dur + 0.02);
-      this._trackSongNode(osc);
+      this.songGain.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.songGain.gain.value = level;
+    } else el.volume = level;
+    if (el.error) el.load();
+    this.songPlaying = true;
+    this._rampAmbientGain(0.35);
+    el.play().catch((err) => {
+      if (this.songPlaying && err.name !== 'AbortError') this._speakerError();
     });
   }
 
-  _playSongLead(freq, time, dur) {
-    const ctx = this.ctx;
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-
-    osc1.type = 'triangle';
-    osc1.frequency.setValueAtTime(freq, time);
-    osc2.type = 'sawtooth';
-    osc2.frequency.setValueAtTime(freq, time);
-    osc2.detune.setValueAtTime(5, time);
-
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(5.2, time);
-    lfoGain.gain.setValueAtTime(3.8, time);
-    lfo.connect(lfoGain);
-    lfoGain.connect(osc1.frequency);
-    lfoGain.connect(osc2.frequency);
-
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1550, time);
-    filter.frequency.exponentialRampToValueAtTime(880, time + dur);
-    filter.Q.setValueAtTime(0.9, time);
-
-    const osc2Mix = ctx.createGain();
-    osc2Mix.gain.setValueAtTime(0.32, time);
-
-    gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.linearRampToValueAtTime(0.16, time + 0.025);
-    gain.gain.setValueAtTime(0.14, time + Math.max(0.04, dur * 0.65));
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-
-    osc1.connect(filter);
-    osc2.connect(osc2Mix);
-    osc2Mix.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.songGain);
-
-    osc1.start(time);
-    osc2.start(time);
-    lfo.start(time);
-    osc1.stop(time + dur + 0.03);
-    osc2.stop(time + dur + 0.03);
-    lfo.stop(time + dur + 0.03);
-
-    this._trackSongNode(osc1);
-    this._trackSongNode(osc2);
-    this._trackSongNode(lfo);
+  _speakerError() {
+    this.stopSpeakerSong();
+    this.onSongError();
   }
 
-  // ---- Short soft SFX methods ----
+  stopSpeakerSong() {
+    this.songPlaying = false;
+    this.songAudioEl.pause();
+    this.songAudioEl.currentTime = 0;
+    this._rampAmbientGain(0.8);
+  }
+
+  getBeatPulse() {
+    if (!this.songPlaying || !this.songAnalyser || this.muted) return 0;
+    this.songAnalyser.getByteFrequencyData(this.spectrum);
+    return Math.pow((this.spectrum[1] + this.spectrum[2]) / 510, 4);
+  }
 
   playHandle() {
     if (!this._ready()) return;
@@ -908,7 +484,7 @@ class AudioEngine {
     if (!this._ready()) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
-    const notes = [587.33, 739.99, 880.00, 1174.66];
+    const notes = [587.33, 739.99, 880.0, 1174.66];
 
     notes.forEach((f, idx) => {
       const t = now + idx * 0.065;
@@ -975,7 +551,7 @@ class AudioEngine {
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
-    [1318.51, 1760.00, 2093.00].forEach((f, idx) => {
+    [1318.51, 1760.0, 2093.0].forEach((f, idx) => {
       const t = now + idx * 0.04;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
